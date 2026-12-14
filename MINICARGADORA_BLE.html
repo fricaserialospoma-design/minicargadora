@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101722">
+<title>MINICARGADORA BLE</title>
+<style>
+:root{color-scheme:dark;--bg:#101722;--panel:#192535;--panel2:#223247;--line:#30445d;--blue:#36a3ff;--green:#28c78b;--red:#f04e59;--muted:#9aadc2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2b40,#0d141e 68%);font-family:system-ui,Arial,sans-serif;color:#f4f7fb;min-height:100vh;touch-action:pan-y}
+.app{max-width:900px;margin:auto;padding:12px;min-height:100dvh;display:flex;flex-direction:column;gap:10px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-size:clamp(18px,4vw,25px);font-weight:900;letter-spacing:.08em}.brand span{color:var(--blue)}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;margin-top:4px}.dot{width:9px;height:9px;border-radius:50%;background:#78899b}.dot.on{background:var(--green);box-shadow:0 0 10px #28c78b99}
+button{border:1px solid var(--line);background:var(--panel2);color:white;border-radius:12px;padding:12px;font-weight:800;font-size:13px}button:active{transform:scale(.97)}#connect{background:#1769a8;border-color:#258bd8;min-width:118px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}.panel{background:linear-gradient(160deg,#1b293a,#141f2d);border:1px solid var(--line);border-radius:17px;padding:12px;min-width:0}.panel h2{font-size:12px;letter-spacing:.1em;color:var(--muted);margin:0 0 10px}.joyarea{display:grid;place-items:center;min-height:260px}.joy{width:min(58vw,290px);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 50% 45%,#293e56,#111b28 70%);border:2px solid #3b526d;box-shadow:inset 0 5px 22px #0009;touch-action:none}.joy:before,.joy:after{content:"";position:absolute;background:#52677e66}.joy:before{width:1px;height:80%;left:50%;top:10%}.joy:after{height:1px;width:80%;left:10%;top:50%}.knob{position:absolute;width:32%;height:32%;left:34%;top:34%;border-radius:50%;background:linear-gradient(145deg,#59bdff,#1477c6);border:3px solid #b7e4ff;box-shadow:0 6px 18px #0008;pointer-events:none}.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:5px}
+.motors{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:calc(100% - 25px)}.motor{background:#111c29;border:1px solid var(--line);border-radius:14px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:245px}.motor b{font-size:12px}.value{font-weight:900;color:var(--blue);font-variant-numeric:tabular-nums}.track{position:relative;width:54px;flex:1;min-height:160px;border-radius:30px;background:linear-gradient(to top,#7e3540,#29394c 50%,#176d9f);border:1px solid #52677e;touch-action:none;margin:4px 0}.track:after{content:"";position:absolute;left:0;top:50%;width:100%;height:2px;background:#ffffff70}.thumb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;background:linear-gradient(145deg,#f4f8fc,#9fb4c9);border:3px solid #eaf5ff;z-index:2;pointer-events:none}.ends{position:absolute;inset:7px 0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;pointer-events:none}.aux{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.aux button{min-height:43px}.aux button:active{background:#145f4a}.stop{width:100%;background:linear-gradient(#fa626b,#c92e3c);border:0;border-radius:14px;padding:16px;font-size:16px;letter-spacing:.08em}.note{font-size:10px;color:var(--muted);text-align:center;line-height:1.4}.hidden{display:none}
+@media(max-width:600px){.app{padding:8px;gap:8px}.layout{grid-template-columns:minmax(0,1fr) minmax(125px,.78fr);gap:7px}.panel{padding:9px}.joyarea{min-height:220px}.joy{width:min(49vw,245px)}.motor{min-height:220px}.track{width:43px}.thumb{width:37px;height:37px}button{font-size:11px;padding:10px 7px}.aux{gap:6px}.aux button{font-size:10px;padding:8px 3px}}
+@media(orientation:portrait) and (max-width:600px){body:before{content:"Gira el celular a posición horizontal";display:block;text-align:center;padding:7px;color:#b8cce0;font-size:12px}}
+</style>
+</head>
+<body><div class="app">
+<header><div><div class="brand">MINICARGADORA <span>BLE</span></div><div class="status"><i class="dot" id="dot"></i><span id="status">Desconectada</span></div></div><button id="connect">CONECTAR</button></header>
+<div class="layout">
+<section class="panel"><h2>DIRECCIÓN · SERVO SG90</h2><div class="joyarea"><div class="joy" id="joy"><div class="knob" id="knob"></div></div></div><div class="hint">Mueve a izquierda o derecha · al soltar vuelve al centro</div></section>
+<section class="panel"><h2>TRACCIÓN · L298N</h2><div class="motors">
+<div class="motor"><b>MOTOR 1</b><div class="value" id="v1">0%</div><div class="track" id="track1"><div class="ends"><span>AVANCE</span><span>0</span><span>ATRÁS</span></div><div class="thumb" id="thumb1"></div></div></div>
+<div class="motor"><b>MOTOR 2</b><div class="value" id="v2">0%</div><div class="track" id="track2"><div class="ends"><span>AVANCE</span><span>0</span><span>ATRÁS</span></div><div class="thumb" id="thumb2"></div></div></div>
+</div><div class="aux"><button data-aux="AUX1">FUTABA −</button><button data-aux="AUX2">FUTABA +</button><button data-aux="AUX3">CENTRAR FUTABA</button><button id="light" disabled title="Este firmware no tiene salida de luces configurada">LUCES (sin pin)</button></div></section>
+</div>
+<button class="stop" id="stop">■ PARADA DE EMERGENCIA</button>
+<div class="note">Compatible con el firmware BLE MINICARGADORA y sus UUID UART. Abre esta página desde Chrome mediante una dirección HTTPS. No funciona desde el visor de archivos ni desde una dirección file://.</div>
+</div>
+<script>
+const SERVICE='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const WRITE_CHAR='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+let bleDevice=null,writeChar=null,connected=false,left=0,right=0,joyDown=false,activeMotor=null;
+const $=id=>document.getElementById(id);const enc=new TextEncoder();
+function status(t,on=false){$('status').textContent=t;$('dot').classList.toggle('on',on)}
+async function send(obj){if(!connected||!writeChar)return;try{const data=enc.encode(JSON.stringify(obj));if(writeChar.writeValueWithoutResponse)await writeChar.writeValueWithoutResponse(data);else await writeChar.writeValue(data)}catch(e){console.error(e);status('Error enviando datos');}}
+async function connect(){if(!navigator.bluetooth){alert('Web Bluetooth no está disponible. Abre esta página en Chrome Android desde una dirección HTTPS.');return;}try{status('Buscando MINICARGADORA…');bleDevice=await navigator.bluetooth.requestDevice({filters:[{name:'MINICARGADORA'}],optionalServices:[SERVICE]});bleDevice.addEventListener('gattserverdisconnected',disconnected);const server=await bleDevice.gatt.connect();const service=await server.getPrimaryService(SERVICE);writeChar=await service.getCharacteristic(WRITE_CHAR);connected=true;status('Conectada: '+bleDevice.name,true);$('connect').textContent='DESCONECTAR';}catch(e){console.error(e);connected=false;status(e.name==='NotFoundError'?'No se seleccionó dispositivo':'No se pudo conectar');}}
+function disconnected(){connected=false;writeChar=null;status('Desconectada');setMotor('left',0,false);setMotor('right',0,false);}
+$('connect').onclick=()=>{if(connected&&bleDevice?.gatt?.connected){bleDevice.gatt.disconnect()}else connect()};
+function setMotor(side,val,transmit=true){val=Math.max(-100,Math.min(100,Math.round(val)));if(side==='left'){left=val;$('v1').textContent=val+'%';$('thumb1').style.top=(50-val*.43)+'%'}else{right=val;$('v2').textContent=val+'%';$('thumb2').style.top=(50-val*.43)+'%'}if(transmit)send({type:'drive',left,right});}
+function valueAt(el,e){const r=el.getBoundingClientRect();const y=Math.max(0,Math.min(r.height,e.clientY-r.top));return Math.round((.5-y/r.height)*200)}
+[['track1','left'],['track2','right']].forEach(([id,side])=>{const el=$(id);el.addEventListener('pointerdown',e=>{activeMotor=side;el.setPointerCapture(e.pointerId);setMotor(side,valueAt(el,e))});el.addEventListener('pointermove',e=>{if(activeMotor===side&&e.buttons)setMotor(side,valueAt(el,e))});const release=()=>{if(activeMotor===side){activeMotor=null;setMotor(side,0)}};el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release)});
+function moveJoy(e){const r=$('joy').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d}$('knob').style.transform=`translate(${dx}px,${dy}px)`;send({type:'steer',value:Math.round(dx/max*100)});}
+$('joy').addEventListener('pointerdown',e=>{joyDown=true;$('joy').setPointerCapture(e.pointerId);moveJoy(e)});$('joy').addEventListener('pointermove',e=>{if(joyDown)moveJoy(e)});function centerJoy(){joyDown=false;$('knob').style.transform='translate(0,0)';send({type:'steer',value:0})}$('joy').addEventListener('pointerup',centerJoy);$('joy').addEventListener('pointercancel',centerJoy);
+document.querySelectorAll('[data-aux]').forEach(b=>b.addEventListener('click',()=>send({type:'button',name:b.dataset.aux,pressed:true})));
+function stopAll(){left=right=0;$('v1').textContent='0%';$('v2').textContent='0%';$('thumb1').style.top='50%';$('thumb2').style.top='50%';centerJoy();send({type:'stop'});}
+$('stop').onclick=stopAll;window.addEventListener('blur',()=>{if(connected)stopAll()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&connected)stopAll()});
+// Mantiene la orden de tracción viva; el ESP32 detiene los motores si deja de recibirla.
+setInterval(()=>{if(connected&&(left!==0||right!==0))send({type:'drive',left,right})},150);
+</script></body></html>
